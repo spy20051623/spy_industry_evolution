@@ -1,4 +1,4 @@
-<p>Available languages: 中文 / English / Français</p>
+<p>Available languages: 中文 / English / Français / Deutsch</p>
 <h2 id="zh-cn">中文 · 产业进阶</h2>
 <p>完成工厂发展任务，赚取进阶点，自由发展生产、加成、环保、交通装卸、仓储和岗位。不新增货物，也不依赖其他模组。</p>
 <p>在存档的模组列表中启用后，选择工厂并打开「进阶」页签。</p>
@@ -7,7 +7,7 @@
 <p>完成发展任务可获得本厂进阶点。启用模组后新出现的原版工厂补贴，完成时给目标工厂额外发放 30 点；城市供货和城际客运补贴完成时额外发放 30 个共享点。工厂所有可用路线升满后，多余及后续获得的本厂点自动转为共享点。</p>
 <h3>升级路线</h3>
 <table>
-<tr><th>路线</th><th>等级</th><th>满级效果</th></tr>
+<tr><th>路线</th><th>等级</th><th>默认档满级效果</th></tr>
 <tr><td>生产扩张</td><td>15 级</td><td>生产加速 +120%；每批每种产品额外产出 3 件。</td></tr>
 <tr><td>加成强化</td><td>10 级</td><td>现有工人和物资加成效果增强 100%。</td></tr>
 <tr><td>环保改造</td><td>10 级</td><td>污染与噪声排放减少 80%。</td></tr>
@@ -25,12 +25,23 @@
 <tr><td>增产补给</td><td>向工厂交付加成物资。</td></tr>
 </table>
 <table>
-<tr><th>档位</th><th>接取费用</th><th>完成奖励</th></tr>
+<tr><th>档位</th><th>默认接取费用</th><th>完成奖励</th></tr>
 <tr><td>标准</td><td>$1,200,000</td><td>12 本厂进阶点</td></tr>
 <tr><td>大型</td><td>$3,000,000</td><td>30 本厂进阶点</td></tr>
 <tr><td>战略</td><td>$6,000,000</td><td>60 本厂进阶点</td></tr>
 </table>
 <p>每座工厂首次接取标准任务时，目标量和费用减半，奖励不变。放弃任务不退费，也不恢复首次优惠。</p>
+<h3>模组配置</h3>
+<p>在存档的模组选项中调整配置。默认值由作者结合游戏体验与平衡设定，在不显著破坏游戏平衡的前提下改善游玩体验。如无特殊需求，建议保持默认配置。</p>
+<table>
+<tr><th>配置</th><th>调整内容</th><th>可选档位</th></tr>
+<tr><td>任务难度</td><td>发展任务需要完成的目标量</td><td>很低、低、默认、高、很高</td></tr>
+<tr><td>发展费用</td><td>发展任务的接取费用</td><td>很低、低、默认、高、很高</td></tr>
+<tr><td>加成强度</td><td>六条升级路线各自的效果强度，可分别调整</td><td>关闭、很低、低、默认、高、很高</td></tr>
+</table>
+<p><strong>任务调整：</strong>新配置适用于尚未接取的任务，已接任务保持原条件；完成奖励不变。</p>
+<p><strong>路线关闭：</strong>关闭该路线的全部效果并禁止升级，保留已有等级；重新开启后按所选强度恢复效果。关闭的路线不计入满级条件。</p>
+<p><strong>效果更新：</strong>修改加成强度并载入存档后，请解除暂停，等待工厂更新。降低仓储容量会清除超额库存。</p>
 <h3>重置</h3>
 <p>重置只作用于当前工厂：所有升级等级归零，已投入的进阶点返还为本厂点。费用按返还点数计算，每点 $20,000，最低 $200,000。超过重置后库存容量的货物会被清除。重置不能代替全地图停用。</p>
 <h3>安全停用</h3>
@@ -49,7 +60,7 @@
 <p>Development tasks award factory points. New vanilla factory subsidies generated after enabling the mod grant their target factory 30 extra points on completion. Town supply and intercity passenger subsidies grant 30 Shared Points. Once all available routes at a factory are fully upgraded, its surplus and future points go to the shared pool.</p>
 <h3>Upgrade routes</h3>
 <table>
-<tr><th>Route</th><th>Levels</th><th>Maximum effect</th></tr>
+<tr><th>Route</th><th>Levels</th><th>Maximum effect (Default)</th></tr>
 <tr><td>Production</td><td>15</td><td>+120% production speed; 3 extra units of each product per cycle.</td></tr>
 <tr><td>Boosts</td><td>10</td><td>Existing worker and material boosts become 100% stronger.</td></tr>
 <tr><td>Environment</td><td>10</td><td>80% less pollution and noise.</td></tr>
@@ -67,12 +78,23 @@
 <tr><td>Boost material delivery</td><td>Deliver boost materials to the factory.</td></tr>
 </table>
 <table>
-<tr><th>Tier</th><th>Acceptance fee</th><th>Reward</th></tr>
+<tr><th>Tier</th><th>Default acceptance fee</th><th>Reward</th></tr>
 <tr><td>Standard</td><td>$1,200,000</td><td>12 factory Upgrade Points</td></tr>
 <tr><td>Large</td><td>$3,000,000</td><td>30 factory Upgrade Points</td></tr>
 <tr><td>Strategic</td><td>$6,000,000</td><td>60 factory Upgrade Points</td></tr>
 </table>
 <p>Each factory's first accepted Standard task has half the target and fee with the full reward. Abandoning a task does not refund the fee or restore this discount.</p>
+<h3>Mod settings</h3>
+<p>Adjust these options in your save’s mod settings. The author has tuned the defaults to improve the experience without significantly disrupting game balance. Keep the defaults unless you have specific needs.</p>
+<table>
+<tr><th>Setting</th><th>What it changes</th><th>Options</th></tr>
+<tr><td>Task difficulty</td><td>The target amounts for development tasks</td><td>Very low, Low, Default, High, Very high</td></tr>
+<tr><td>Development fees</td><td>The cost of accepting development tasks</td><td>Very low, Low, Default, High, Very high</td></tr>
+<tr><td>Upgrade strength</td><td>The effects of each of the six upgrade routes, set separately</td><td>Off, Very low, Low, Default, High, Very high</td></tr>
+</table>
+<p><strong>Task changes:</strong> New settings apply to unaccepted offers. Accepted tasks keep their original terms, and completion rewards stay the same.</p>
+<p><strong>Turning a route off:</strong> Removes all its effects and prevents further upgrades, but keeps its levels. Turn it back on to restore its effects at the selected strength. Disabled routes do not count toward a fully upgraded factory.</p>
+<p><strong>Updating effects:</strong> After changing upgrade strength and loading your save, unpause and let factories update. Reducing storage capacity discards stock that no longer fits.</p>
 <h3>Reset</h3>
 <p>Reset affects only the selected factory: all upgrade levels return to zero, and invested Upgrade Points are returned as factory points. The fee is $20,000 per returned point, with a $200,000 minimum. Stock exceeding the factory's reset capacity is discarded. Reset does not replace map-wide deactivation.</p>
 <h3>Safe deactivation</h3>
@@ -91,7 +113,7 @@
 <p>Les missions de développement rapportent des points à l'usine. Les nouvelles subventions d'usine apparues après l'activation du mod accordent 30 points supplémentaires à l'usine concernée. Les subventions de ravitaillement des villes et de transport de voyageurs entre villes rapportent 30 points partagés. Une usine ayant terminé toutes ses voies disponibles transfère ses points excédentaires et futurs dans la réserve partagée.</p>
 <h3>Voies d'amélioration</h3>
 <table>
-<tr><th>Voie</th><th>Niveaux</th><th>Effet au niveau maximal</th></tr>
+<tr><th>Voie</th><th>Niveaux</th><th>Effet maximal (Par défaut)</th></tr>
 <tr><td>Production</td><td>15</td><td>Vitesse de production +120 % ; 3 unités supplémentaires de chaque produit par cycle.</td></tr>
 <tr><td>Bonus</td><td>10</td><td>Les bonus existants apportés par les travailleurs et les marchandises sont renforcés de 100 %.</td></tr>
 <tr><td>Environnement</td><td>10</td><td>Pollution et bruit réduits de 80 %.</td></tr>
@@ -109,12 +131,23 @@
 <tr><td>Livraison de marchandises de renfort</td><td>Apporter à l'usine des marchandises qui renforcent sa production.</td></tr>
 </table>
 <table>
-<tr><th>Catégorie</th><th>Coût d'acceptation</th><th>Récompense</th></tr>
+<tr><th>Catégorie</th><th>Coût d'acceptation par défaut</th><th>Récompense</th></tr>
 <tr><td>Standard</td><td>1 200 000 $</td><td>12 points pour l'usine</td></tr>
 <tr><td>Grande</td><td>3 000 000 $</td><td>30 points pour l'usine</td></tr>
 <tr><td>Stratégique</td><td>6 000 000 $</td><td>60 points pour l'usine</td></tr>
 </table>
 <p>La première mission Standard acceptée dans chaque usine a un objectif et des frais réduits de moitié, sans réduction de la récompense. L'abandon ne rembourse pas les frais et ne rétablit pas cette remise.</p>
+<h3>Options du mod</h3>
+<p>Ces options se règlent dans les paramètres du mod de votre sauvegarde. L’auteur a ajusté les valeurs par défaut pour améliorer l’expérience de jeu sans compromettre son équilibre. Il est conseillé de les conserver, sauf si vous avez des besoins particuliers.</p>
+<table>
+<tr><th>Option</th><th>Effet</th><th>Choix</th></tr>
+<tr><td>Difficulté des missions</td><td>Les quantités à livrer ou les travailleurs à transporter</td><td>Très faible, Faible, Par défaut, Élevé, Très élevé</td></tr>
+<tr><td>Frais des missions</td><td>Le coût d’acceptation des missions de développement</td><td>Très faible, Faible, Par défaut, Élevé, Très élevé</td></tr>
+<tr><td>Intensité des améliorations</td><td>La puissance des effets de chacune des six voies, réglable séparément</td><td>Désactivé, Très faible, Faible, Par défaut, Élevé, Très élevé</td></tr>
+</table>
+<p><strong>Missions:</strong> Les nouveaux réglages s’appliquent aux offres non acceptées. Les missions déjà acceptées conservent leurs conditions et les récompenses restent inchangées.</p>
+<p><strong>Désactivation d’une voie:</strong> Supprime tous ses effets et bloque les améliorations, mais conserve ses niveaux. Réactivez-la pour retrouver ses effets à l’intensité choisie. Les voies désactivées ne comptent pas pour déterminer si une usine est entièrement améliorée.</p>
+<p><strong>Mise à jour des effets:</strong> Après avoir modifié l’intensité des améliorations et chargé votre sauvegarde, reprenez la partie pour laisser les usines se mettre à jour. Si la capacité de stockage diminue, les marchandises qui ne tiennent plus dans les stocks sont supprimées.</p>
 <h3>Réinitialisation</h3>
 <p>La réinitialisation ne concerne que l'usine sélectionnée : toutes ses améliorations reviennent au niveau zéro et les points investis sont rendus à cette usine. Elle coûte 20 000 $ par point rendu, avec un minimum de 200 000 $. Les marchandises dépassant la capacité après réinitialisation sont supprimées. Cette opération ne remplace pas la désactivation de toutes les usines.</p>
 <h3>Désactivation sûre</h3>
@@ -124,3 +157,56 @@
 <p><a href="https://github.com/spy20051623/spy_industry_evolution">Dépôt GitHub</a></p>
 <p>Pour signaler un problème, indiquez les versions du jeu et du mod, le type d'usine, l'état de la mission ou des améliorations, les étapes pour reproduire le problème et, si possible, des captures d'écran ou des journaux.</p>
 <p>Développé par spy en collaboration avec une IA.</p>
+<hr>
+<h2 id="de">Deutsch · Industrieentwicklung</h2>
+<p>Erfülle Aufträge für Betriebe, sammle Ausbaupunkte und entscheide, wie sich jede Industrie entwickelt. Sechs Bereiche bieten Verbesserungen für Produktion, Produktionsboni, Umweltschutz, Logistik, Lagerkapazität und Beschäftigung. Die Mod fügt keine Waren hinzu und benötigt keine anderen Mods.</p>
+<p>Aktiviere die Mod in der Modliste deines Spielstands. Wähle anschließend einen Betrieb und öffne den Reiter „Ausbau“.</p>
+<h3>Ausbaupunkte</h3>
+<p>Mit Ausbaupunkten verbesserst du die einzelnen Bereiche eines Betriebs. Jeder Betrieb hat eigene Punkte; gemeinsame Punkte stehen allen Betrieben zur Verfügung. Stufe 3 kostet 3 Punkte, Stufe 4 kostet 4 Punkte und so weiter. Zuerst werden die Punkte des Betriebs verwendet. Fehlen Punkte, ersetzen jeweils 3 gemeinsame Punkte einen Ausbaupunkt.</p>
+<p>Entwicklungsaufträge bringen Punkte für den jeweiligen Betrieb. Neue Industriesubventionen, die nach Aktivierung der Mod erscheinen, vergeben bei Abschluss zusätzlich 30 Punkte an den Zielbetrieb. Subventionen für Stadtversorgung und Personenverkehr zwischen Städten bringen 30 gemeinsame Punkte. Sind alle verfügbaren Bereiche eines Betriebs vollständig ausgebaut, werden überschüssige und künftig verdiente Punkte dem gemeinsamen Vorrat gutgeschrieben.</p>
+<h3>Ausbaubereiche</h3>
+<table>
+<tr><th>Bereich</th><th>Stufen</th><th>Maximaler Effekt (Standard)</th></tr>
+<tr><td>Produktion</td><td>15</td><td>+120 % Produktionstempo; 3 zusätzliche Einheiten jedes Produkts pro Zyklus.</td></tr>
+<tr><td>Produktionsboni</td><td>10</td><td>Bestehende Boni durch Arbeiter und Zusatzlieferungen werden um 100 % verstärkt.</td></tr>
+<tr><td>Umweltschutz</td><td>10</td><td>80 % weniger Schadstoff- und Lärmemissionen.</td></tr>
+<tr><td>Logistik</td><td>5</td><td>+200 % Umschlagtempo; bei Betrieben mit Straßenverkehr steigt das interne Tempolimit um bis zu 20 km/h.</td></tr>
+<tr><td>Lagerkapazität</td><td>5</td><td>+100 % Lagerkapazität.</td></tr>
+<tr><td>Beschäftigung</td><td>5</td><td>+150 % Arbeitsplätze und +500 % Jobattraktivität.</td></tr>
+</table>
+<h3>Entwicklungsaufträge</h3>
+<p>Jeder Betrieb kann einen Auftrag gleichzeitig bearbeiten. Es gibt kein Zeitlimit. Nach Abschluss oder Abbruch erscheint eine neue Auswahl. Die Zielmenge hängt vom Betrieb und der Auftragskategorie ab.</p>
+<table>
+<tr><th>Auftragstyp</th><th>Ziel</th></tr>
+<tr><td>Rohstofflieferung</td><td>Den Betrieb mit Rohstoffen für die Produktion versorgen.</td></tr>
+<tr><td>Produktauslieferung</td><td>Produkte des Betriebs an ihre Bestimmungsorte liefern.</td></tr>
+<tr><td>Arbeitertransport</td><td>Arbeiter mit öffentlichen Verkehrsmitteln zum Betrieb bringen.</td></tr>
+<tr><td>Bonusversorgung</td><td>Waren liefern, die Produktionsboni aktivieren.</td></tr>
+</table>
+<table>
+<tr><th>Kategorie</th><th>Standard-Annahmegebühr</th><th>Belohnung</th></tr>
+<tr><td>Standard</td><td>$1.200.000</td><td>12 Ausbaupunkte für den Betrieb</td></tr>
+<tr><td>Großauftrag</td><td>$3.000.000</td><td>30 Ausbaupunkte für den Betrieb</td></tr>
+<tr><td>Strategisch</td><td>$6.000.000</td><td>60 Ausbaupunkte für den Betrieb</td></tr>
+</table>
+<p>Beim ersten angenommenen Standardauftrag jedes Betriebs werden Zielmenge und Gebühr halbiert; die Belohnung bleibt gleich. Bei Abbruch wird die Gebühr nicht erstattet und der Rabatt nicht wiederhergestellt.</p>
+<h3>Mod-Einstellungen</h3>
+<p>Diese Optionen findest du in den Mod-Einstellungen deines Spielstands. Die Standardwerte wurden vom Autor so abgestimmt, dass sie das Spielerlebnis verbessern, ohne die Spielbalance wesentlich zu verändern. Wenn du keine besonderen Wünsche hast, empfehlen sich die Standardeinstellungen.</p>
+<table>
+<tr><th>Einstellung</th><th>Wirkung</th><th>Auswahl</th></tr>
+<tr><td>Auftragsschwierigkeit</td><td>Die Zielmengen der Entwicklungsaufträge</td><td>Sehr niedrig, Niedrig, Standard, Hoch, Sehr hoch</td></tr>
+<tr><td>Auftragsgebühren</td><td>Die Annahmekosten der Entwicklungsaufträge</td><td>Sehr niedrig, Niedrig, Standard, Hoch, Sehr hoch</td></tr>
+<tr><td>Ausbaustärke</td><td>Die Stärke der Effekte in jedem der sechs Ausbaubereiche, einzeln einstellbar</td><td>Aus, Sehr niedrig, Niedrig, Standard, Hoch, Sehr hoch</td></tr>
+</table>
+<p><strong>Aufträge:</strong> Neue Einstellungen gelten für noch nicht angenommene Angebote. Angenommene Aufträge behalten ihre Bedingungen. Die Belohnungen bleiben gleich.</p>
+<p><strong>Bereich ausschalten:</strong> Deaktiviert alle Effekte und verhindert weitere Ausbauten. Erreichte Stufen bleiben gespeichert. Beim erneuten Einschalten wirken sie mit der gewählten Stärke. Deaktivierte Bereiche zählen nicht für den Vollausbau eines Betriebs.</p>
+<p><strong>Effekte aktualisieren:</strong> Lass nach dem Ändern der Ausbaustärke und Laden des Spielstands das Spiel weiterlaufen, damit die Betriebe aktualisiert werden. Sinkt die Lagerkapazität, werden überzählige Waren gelöscht.</p>
+<h3>Zurücksetzen</h3>
+<p>Zurücksetzen betrifft nur den ausgewählten Betrieb: Alle Ausbaustufen werden auf null gesetzt und die investierten Punkte an den Betrieb zurückgegeben. Die Gebühr beträgt $20.000 pro erstattetem Punkt, mindestens jedoch $200.000. Waren, die nach dem Zurücksetzen keinen Platz mehr haben, werden gelöscht. Dies ersetzt nicht die Deaktivierung auf der gesamten Karte.</p>
+<h3>Sicher deaktivieren</h3>
+<p>Wähle im Reiter „Ausbau“ eines beliebigen Betriebs „Mod deaktivieren“. Lass das Spiel weiterlaufen, während die Betriebe nacheinander umgebaut werden. Lass die Mod aktiviert, bis der Reiter meldet, dass Industrieentwicklung deaktiviert ist. Lagerbestände über der ursprünglichen Kapazität werden gelöscht. Laufende Aufträge und bereits bezahlte Gebühren gehen verloren. Stufen und Ausbaupunkte bleiben gespeichert; mit „Wieder aktivieren“ stellst du die Ausbauten wieder her. Wird die Wiederherstellung unterbrochen, folge den Hinweisen und wähle „Erneut versuchen“.</p>
+<p>Zum dauerhaften Entfernen warte, bis die Deaktivierung im Spiel abgeschlossen ist. Speichere dann in einem neuen Spielstand, deaktiviere die Mod in dessen Modliste und lade ihn erneut. Bewahre einen Spielstand von vor der Deaktivierung auf.</p>
+<h3>Projekt und Entwicklung</h3>
+<p><a href="https://github.com/spy20051623/spy_industry_evolution">GitHub-Repository</a></p>
+<p>Gib bei Fehlermeldungen die Spiel- und Modversion, den Betriebstyp, den Stand der Aufträge oder Ausbauten sowie Schritte zum Nachstellen an. Screenshots oder Protokolle helfen ebenfalls.</p>
+<p>Von spy in Zusammenarbeit mit KI entwickelt.</p>

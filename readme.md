@@ -20,7 +20,7 @@
 
 ### 升级路线
 
-| 路线 | 等级 | 满级效果 |
+| 路线 | 等级 | 默认档满级效果 |
 | --- | --- | --- |
 | 生产扩张 | 15 级 | 生产加速 +120%；每批每种产品额外产出 3 件。 |
 | 加成强化 | 10 级 | 现有工人和物资加成效果增强 100%。 |
@@ -40,13 +40,29 @@
 | 工人通勤 | 通过公共交通运送工人到工厂。 |
 | 增产补给 | 向工厂交付加成物资。 |
 
-| 档位 | 接取费用 | 完成奖励 |
+| 档位 | 默认接取费用 | 完成奖励 |
 | --- | --- | --- |
 | 标准 | $1,200,000 | 12 本厂进阶点 |
 | 大型 | $3,000,000 | 30 本厂进阶点 |
 | 战略 | $6,000,000 | 60 本厂进阶点 |
 
 每座工厂首次接取标准任务时，目标量和费用减半，奖励不变。放弃任务不退费，也不恢复首次优惠。
+
+### 模组配置
+
+在存档的模组选项中调整配置。默认值由作者结合游戏体验与平衡设定，在不显著破坏游戏平衡的前提下改善游玩体验。如无特殊需求，建议保持默认配置。
+
+| 配置 | 调整内容 | 可选档位 |
+| --- | --- | --- |
+| 任务难度 | 发展任务需要完成的目标量 | 很低、低、默认、高、很高 |
+| 发展费用 | 发展任务的接取费用 | 很低、低、默认、高、很高 |
+| 加成强度 | 六条升级路线各自的效果强度，可分别调整 | 关闭、很低、低、默认、高、很高 |
+
+**任务调整：** 新配置适用于尚未接取的任务，已接任务保持原条件；完成奖励不变。
+
+**路线关闭：** 关闭该路线的全部效果并禁止升级，保留已有等级；重新开启后按所选强度恢复效果。关闭的路线不计入满级条件。
+
+**效果更新：** 修改加成强度并载入存档后，请解除暂停，等待工厂更新。降低仓储容量会清除超额库存。
 
 ### 重置
 
@@ -84,7 +100,7 @@ Development tasks award factory points. New vanilla factory subsidies generated 
 
 ### Upgrade routes
 
-| Route | Levels | Maximum effect |
+| Route | Levels | Maximum effect (Default) |
 | --- | --- | --- |
 | Production | 15 | +120% production speed; 3 extra units of each product per cycle. |
 | Boosts | 10 | Existing worker and material boosts become 100% stronger. |
@@ -104,13 +120,29 @@ Each factory can run one task at a time, with no deadline. Completing or abandon
 | Worker transport | Bring workers to the factory by public transport. |
 | Boost material delivery | Deliver boost materials to the factory. |
 
-| Tier | Acceptance fee | Reward |
+| Tier | Default acceptance fee | Reward |
 | --- | --- | --- |
 | Standard | $1,200,000 | 12 factory Upgrade Points |
 | Large | $3,000,000 | 30 factory Upgrade Points |
 | Strategic | $6,000,000 | 60 factory Upgrade Points |
 
 Each factory's first accepted Standard task has half the target and fee with the full reward. Abandoning a task does not refund the fee or restore this discount.
+
+### Mod settings
+
+Adjust these options in your save’s mod settings. The author has tuned the defaults to improve the experience without significantly disrupting game balance. Keep the defaults unless you have specific needs.
+
+| Setting | What it changes | Options |
+| --- | --- | --- |
+| Task difficulty | The target amounts for development tasks | Very low, Low, Default, High, Very high |
+| Development fees | The cost of accepting development tasks | Very low, Low, Default, High, Very high |
+| Upgrade strength | The effects of each of the six upgrade routes, set separately | Off, Very low, Low, Default, High, Very high |
+
+**Task changes:** New settings apply to unaccepted offers. Accepted tasks keep their original terms, and completion rewards stay the same.
+
+**Turning a route off:** Removes all its effects and prevents further upgrades, but keeps its levels. Turn it back on to restore its effects at the selected strength. Disabled routes do not count toward a fully upgraded factory.
+
+**Updating effects:** After changing upgrade strength and loading your save, unpause and let factories update. Reducing storage capacity discards stock that no longer fits.
 
 ### Reset
 

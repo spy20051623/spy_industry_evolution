@@ -2,20 +2,25 @@
 
 ## 未发布 / Unreleased
 
-- 修复原生库存接口被误判为不可用，导致超额库存阻断重置、停用或仓储降档的问题。
-- Fixed native stock commands being incorrectly treated as unavailable, blocking resets, disabling the mod or storage reductions when stock exceeded the new capacity.
-- 工厂重建统一忽略原版判定的非致命冲突，保留重建失败处理。
-- Factory rebuilds now ignore non-critical conflicts reported by the game, while retaining failure handling.
+- 新增任务难度与发展费用独立配置：很低、低、默认、高、很高；默认保持原值，已接任务条件不变。
+- Added separate task difficulty and development fee settings with five levels. Defaults and accepted task terms remain unchanged.
+
+- 新增德语界面、模组信息和展示网页翻译，排列在法语之后。
+- Added German translations for the interface, mod information and description page, following French.
+
 - 改善手柄操作：主动接受或关闭发展任务详情后，将焦点交回“发展任务”按钮；后台关闭及放弃确认不抢焦点。
 - Improved controller navigation: accepting or manually closing task details returns focus to Development Tasks. Automatic closure and abandonment confirmation do not redirect focus to the task list.
 - 产业删除后，任务详情、通知和地图提示不再读取失效实体；重建及等待新实体关联期间保留任务和进度。
 - Task details, notifications and map hints now stop reading deleted industries. Tasks and progress are preserved while an industry is being rebuilt and linked to its replacement.
+- 修复原生库存接口被误判为不可用，导致超额库存阻断重置、停用或仓储降档的问题。
+- Fixed native stock commands being incorrectly treated as unavailable, blocking resets, disabling the mod or storage reductions when stock exceeded the new capacity.
+- 工厂重建统一忽略原版判定的非致命冲突，保留重建失败处理。
+- Factory rebuilds now ignore non-critical conflicts reported by the game, while retaining failure handling.
 - 新增六条路线独立强度设置：关闭、很低、低、默认、高、很高。关闭保留等级，停止升级，并排除在满级判定之外。
 - 配置变更后更新已有工厂效果；仓储降档清除超额库存。
 - Added independent strength settings for all six routes. Off preserves levels, prevents upgrades and excludes the route from the fully upgraded check.
 - Existing factories update after settings change; reducing storage discards excess stock.
-- 新增任务难度与发展费用独立配置：很低、低、默认、高、很高；默认保持原值，已接任务条件不变。
-- Added separate task difficulty and development fee settings with five levels. Defaults and accepted task terms remain unchanged.
+
 
 ## 1.0.0 — 修订号 5 — 待发布
 
