@@ -2,7 +2,7 @@
 local M = {}
 -- Editable balance settings shared by simulation and GUI. Monetary values are
 -- fixed base prices; calendar year and company rank do not affect payments.
-M.config={pointPrice=100000,overflowRatio=3,
+M.config={pointPrice=100000,overflowRatio=3,taskTargetMultiplier=1,taskCostMultiplier=1,
   firstStandardTargetMultiplier=0.5,firstStandardCostMultiplier=0.5,
   resetPointPrice=20000,resetMinimum=200000,
   throughputPerLevel=0.08,extraOutputEveryLevels=5,extraOutputPerStep=1,boostPerLevel=0.1,
@@ -104,9 +104,17 @@ function M.effectConfig(params)
   return result
 end
 M.selectedStrengths=M.strengths()
+-- Task settings do not affect construction signatures or saved upgrade levels.
+local taskRates={0.5,0.75,1,2,4}
+local function taskRate(params,key)
+  local value=type(params)=="table" and params[key]
+  return taskRates[type(value)=="number" and value%1==0 and value>=1 and value<=5 and value or 3]
+end
 function M.configure(params)
   M.selectedStrengths=M.strengths(params)
   for key,value in pairs(M.effectConfig(M.selectedStrengths)) do M.config[key]=value end
+  M.config.taskTargetMultiplier=taskRate(params,"taskDifficulty")
+  M.config.taskCostMultiplier=taskRate(params,"developmentCost")
 end
 function M.readSettings()
   local ok,params=pcall(function()return api.engine.config.getModParams() end)
@@ -235,15 +243,13 @@ function M.upgrade(s,f,key)
 end
 function M.resetCost(f) return math.floor(math.max(M.config.resetMinimum,M.spent(f)*M.config.resetPointPrice)) end
 function M.taskCost(reward,firstStandard)
-  local cost=reward*M.config.pointPrice*(firstStandard==true and M.config.firstStandardCostMultiplier or 1)
+  local cost=reward*M.config.pointPrice*M.config.taskCostMultiplier*(firstStandard==true and M.config.firstStandardCostMultiplier or 1)
   return math.floor(cost)
 end
 local function firstStandard(f,tier) return tier==1 and not f.firstStandardUsed end
 local function offerTarget(f,tier,baseTarget)
-  if firstStandard(f,tier) then
-    return math.max(1,math.ceil(baseTarget*M.config.firstStandardTargetMultiplier))
-  end
-  return baseTarget
+  local discount=firstStandard(f,tier) and M.config.firstStandardTargetMultiplier or 1
+  return math.max(1,math.ceil(baseTarget*M.config.taskTargetMultiplier*discount))
 end
 -- Rebalance existing offers from their original goals. Accepted contracts
 -- retain their agreed target, reward and paid fee across balance changes.

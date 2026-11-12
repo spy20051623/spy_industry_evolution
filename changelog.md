@@ -14,6 +14,8 @@
 - 配置变更后更新已有工厂效果；仓储降档清除超额库存。
 - Added independent strength settings for all six routes. Off preserves levels, prevents upgrades and excludes the route from the fully upgraded check.
 - Existing factories update after settings change; reducing storage discards excess stock.
+- 新增任务难度与发展费用独立配置：很低、低、默认、高、很高；默认保持原值，已接任务条件不变。
+- Added separate task difficulty and development fee settings with five levels. Defaults and accepted task terms remain unchanged.
 
 ## 1.0.0 — 修订号 5 — 待发布
 

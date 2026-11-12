@@ -132,7 +132,11 @@
     "growth_setting_jobs_hint": "Off removes this route's effects and prevents upgrades. Saved levels are kept, and the route is excluded from the fully upgraded check. Adjusts both the number of jobs and job appeal.",
     "growth_route_disabled": "Disabled in mod options",
     "growth_capacity_update_failed": "Storage could not be reduced. The factory has not been rebuilt. Reopen its Evolution tab to retry.",
-    "growth_upgrade_failure_capacity": "Stock could not be cleared for the new capacity."
+    "growth_upgrade_failure_capacity": "Stock could not be cleared for the new capacity.",
+    "growth_setting_task_difficulty": "Task difficulty",
+    "growth_setting_task_difficulty_hint": "Adjusts the targets of all development tasks without changing rewards or fees. Accepted tasks keep their original terms.",
+    "growth_setting_task_cost": "Development fees",
+    "growth_setting_task_cost_hint": "Adjusts development task acceptance fees without changing targets, rewards or reset fees. Accepted tasks keep their original terms."
   },
   "fr": {
     "growth_title": "Évolution industrielle",
@@ -267,7 +271,11 @@
     "growth_setting_jobs_hint": "Désactiver cette voie supprime ses effets et empêche de l’améliorer. Ses niveaux sont conservés et elle ne compte plus pour déterminer si l’usine est entièrement améliorée. Modifie le nombre de postes et l’attrait de l’emploi.",
     "growth_route_disabled": "Désactivé dans les options du mod",
     "growth_capacity_update_failed": "Impossible de réduire les stocks. L’usine n’a pas été reconstruite. Rouvrez son onglet Évolution pour réessayer.",
-    "growth_upgrade_failure_capacity": "Impossible de retirer les marchandises dépassant la nouvelle capacité."
+    "growth_upgrade_failure_capacity": "Impossible de retirer les marchandises dépassant la nouvelle capacité.",
+    "growth_setting_task_difficulty": "Difficulté des missions",
+    "growth_setting_task_difficulty_hint": "Ajuste les objectifs de toutes les missions de développement sans modifier les récompenses ni les frais. Les missions déjà acceptées restent inchangées.",
+    "growth_setting_task_cost": "Frais des missions",
+    "growth_setting_task_cost_hint": "Ajuste les frais d’acceptation des missions sans modifier les objectifs, les récompenses ni les frais de réinitialisation. Les missions déjà acceptées restent inchangées."
   },
   "zh_CN": {
     "growth_title": "产业进阶",
@@ -402,7 +410,11 @@
     "growth_setting_jobs_hint": "关闭后，此路线加成失效、停止升级，不计入全路线满级判定；已有等级保留。同时调整岗位数量和工作意愿。",
     "growth_route_disabled": "已在模组选项中关闭",
     "growth_capacity_update_failed": "库存清理失败，工厂尚未重建。请重新打开“进阶”页签重试。",
-    "growth_upgrade_failure_capacity": "无法清理超过新容量的库存。"
+    "growth_upgrade_failure_capacity": "无法清理超过新容量的库存。",
+    "growth_setting_task_difficulty": "任务难度",
+    "growth_setting_task_difficulty_hint": "调整所有发展任务的目标量，奖励和费用不变。已接取的任务不受影响。",
+    "growth_setting_task_cost": "发展费用",
+    "growth_setting_task_cost_hint": "调整发展任务的接取费用，目标量、奖励和重置费用不变。已接取的任务不受影响。"
   },
   "zh": {
     "growth_title": "产业进阶",
@@ -537,6 +549,10 @@
     "growth_setting_jobs_hint": "关闭后，此路线加成失效、停止升级，不计入全路线满级判定；已有等级保留。同时调整岗位数量和工作意愿。",
     "growth_route_disabled": "已在模组选项中关闭",
     "growth_capacity_update_failed": "库存清理失败，工厂尚未重建。请重新打开“进阶”页签重试。",
-    "growth_upgrade_failure_capacity": "无法清理超过新容量的库存。"
+    "growth_upgrade_failure_capacity": "无法清理超过新容量的库存。",
+    "growth_setting_task_difficulty": "任务难度",
+    "growth_setting_task_difficulty_hint": "调整所有发展任务的目标量，奖励和费用不变。已接取的任务不受影响。",
+    "growth_setting_task_cost": "发展费用",
+    "growth_setting_task_cost_hint": "调整发展任务的接取费用，目标量、奖励和重置费用不变。已接取的任务不受影响。"
   }
 }

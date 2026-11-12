@@ -10,6 +10,34 @@
   },
   "params": [
     {
+      "key": "taskDifficulty",
+      "name": "growth_setting_task_difficulty",
+      "tooltip": "growth_setting_task_difficulty_hint",
+      "uiType": "ComboBox",
+      "values": [
+        "growth_strength_very_low",
+        "growth_strength_low",
+        "growth_strength_default",
+        "growth_strength_high",
+        "growth_strength_very_high"
+      ],
+      "defaultIndex": 2
+    },
+    {
+      "key": "developmentCost",
+      "name": "growth_setting_task_cost",
+      "tooltip": "growth_setting_task_cost_hint",
+      "uiType": "ComboBox",
+      "values": [
+        "growth_strength_very_low",
+        "growth_strength_low",
+        "growth_strength_default",
+        "growth_strength_high",
+        "growth_strength_very_high"
+      ],
+      "defaultIndex": 2
+    },
+    {
       "key": "productionStrength",
       "name": "growth_setting_production",
       "tooltip": "growth_setting_production_hint",
