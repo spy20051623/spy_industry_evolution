@@ -2,6 +2,9 @@
 
 ## 未发布 / Unreleased
 
+- 仅在建筑确实包含属于自身的产业实体时添加“进阶”页；纯车站等非产业建筑使用原有窗口，不再出现空白进阶页。
+- Show the Evolution tab only when a construction contains an industry entity belonging to it. Non-industry buildings, including stations, keep their original windows without an empty Evolution tab.
+
 - 新增任务难度与发展费用独立配置：很低、低、默认、高、很高；默认保持原值，已接任务条件不变。
 - Added separate task difficulty and development fee settings with five levels. Defaults and accepted task terms remain unchanged.
 
