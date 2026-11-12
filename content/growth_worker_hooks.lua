@@ -24,7 +24,8 @@ function M.install()
   local potential=workers.getPersonCapacityPotentialBoost
   workers.getPersonCapacityPotentialBoost=function(e)
     local base=potential(e);local par=parameters(e);local levels=par and par.spy_growth_levels
-    return 1+(base-1)*(1+core.config.boostPerLevel*(levels and levels.boost or 0))
+    local cfg=core.effectConfig(par and par.spy_growth_strengths)
+    return 1+(base-1)*(1+cfg.boostPerLevel*(levels and levels.boost or 0))
   end
 end
 function M.installProgress()

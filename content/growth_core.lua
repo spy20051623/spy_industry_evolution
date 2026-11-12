@@ -15,12 +15,13 @@ M.config={pointPrice=100000,overflowRatio=3,
 -- Shared by the simulation award and vanilla subsidy reward text.
 M.subsidyReward = 30
 M.townSubsidyReward = 30
-function M.extraOutput(level)
-  return math.floor(math.max(0,level or 0)/M.config.extraOutputEveryLevels)*M.config.extraOutputPerStep
+function M.extraOutput(level,config)
+  local cfg=config or M.config
+  return math.floor(math.max(0,level or 0)/cfg.extraOutputEveryLevels)*cfg.extraOutputPerStep
 end
-function M.environmentReduction(level)
+function M.environmentReduction(level,config)
   local n=math.max(0,math.min(10,level or 0))
-  local reduction=n*M.config.environmentPerLevel
+  local reduction=n*(config or M.config).environmentPerLevel
   return reduction>=1-1e-9 and 1 or reduction
 end
 -- Diagnostic worker history, independent of the native 20-visitor cap.
@@ -72,6 +73,58 @@ M.tiers = {
   {factor=8, boostFactor=4, reward=30},
   {factor=14, boostFactor=7, reward=60},
 }
+-- Native ComboBox values are one-based. Missing/invalid values in old saves
+-- select Default (the fourth option, after Off). Keep this table internal.
+local strengthRates={
+  production={throughputPerLevel={0,0.05,0.06,0.08,0.10,0.12}},
+  boost={boostPerLevel={0,0.05,0.08,0.10,0.12,0.15}},
+  environment={environmentPerLevel={0,0.05,0.07,0.08,0.09,0.10}},
+  logistics={loadingPerLevel={0,0.20,0.30,0.40,0.60,0.80}},
+  storage={storagePerLevel={0,0.10,0.15,0.20,0.25,0.30}},
+  jobs={jobsPerLevel={0,0.10,0.20,0.30,0.40,0.50},
+    jobDestinationWeightPerLevel={0,0.50,0.80,1.00,1.50,2.00}},
+}
+function M.strengths(params)
+  local result={}
+  for _,r in ipairs(M.routes) do
+    local value=type(params)=="table" and params[r.key.."Strength"]
+    result[r.key.."Strength"]=type(value)=="number" and value%1==0 and value>=1 and value<=6 and value or 4
+  end
+  return result
+end
+function M.effectConfig(params)
+  local result={};local selected=M.strengths(params)
+  for route,rates in pairs(strengthRates) do
+    for key,values in pairs(rates) do result[key]=values[selected[route.."Strength"]] end
+  end
+  result.extraOutputEveryLevels=5
+  result.extraOutputPerStep=selected.productionStrength==1 and 0 or 1
+  result.speedPerLevel=selected.logisticsStrength==1 and 0 or 4
+  result.speedLimit=50
+  return result
+end
+M.selectedStrengths=M.strengths()
+function M.configure(params)
+  M.selectedStrengths=M.strengths(params)
+  for key,value in pairs(M.effectConfig(M.selectedStrengths)) do M.config[key]=value end
+end
+function M.readSettings()
+  local ok,params=pcall(function()return api.engine.config.getModParams() end)
+  M.configure(ok and params and params.spy_industry_evolution or nil)
+end
+function M.enabled(key) return M.selectedStrengths[key.."Strength"]~=1 end
+function M.strengthSignature()
+  local parts={}
+  for _,r in ipairs(M.routes) do parts[#parts+1]=M.selectedStrengths[r.key.."Strength"] end
+  return table.concat(parts,":")
+end
+function M.strengthsChanged(levels,previous)
+  local old=M.strengths(previous)
+  for _,r in ipairs(M.routes) do
+    if (levels[r.key] or 0)>0 and old[r.key.."Strength"]~=M.selectedStrengths[r.key.."Strength"] then return true end
+  end
+  return false
+end
 M.ranges = {{10,50},{50,100},{75,150},{150,300}}
 function M.copy(v)
   if type(v)~="table" then return v end
@@ -152,8 +205,10 @@ function M.isMax(f)
   local any=false
   for _,r in ipairs(M.routes) do
     -- A future pending route is distinct from an inapplicable route.
-    if f.pending and f.pending[r.key] then return false end
-    if f.supported[r.key] then any=true; if (f.levels[r.key] or 0)<r.max then return false end end
+    if M.enabled(r.key) then
+      if f.pending and f.pending[r.key] then return false end
+      if f.supported[r.key] then any=true; if (f.levels[r.key] or 0)<r.max then return false end end
+    end
   end
   return any
 end
@@ -165,7 +220,7 @@ function M.award(s,f,n)
 end
 function M.payment(s,f,key)
   local r=M.route(key)
-  if not r or not f.supported[key] then return nil,"unsupported" end
+  if not r or not M.enabled(key) or not f.supported[key] then return nil,"unsupported" end
   local l=f.levels[key] or 0
   if l>=r.max then return nil,"max" end
   local cost=l+1; local own=math.min(f.points,cost); local global=(cost-own)*M.config.overflowRatio

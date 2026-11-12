@@ -10,6 +10,10 @@
 - Improved controller navigation: accepting or manually closing task details returns focus to Development Tasks. Automatic closure and abandonment confirmation do not redirect focus to the task list.
 - 产业删除后，任务详情、通知和地图提示不再读取失效实体；重建及等待新实体关联期间保留任务和进度。
 - Task details, notifications and map hints now stop reading deleted industries. Tasks and progress are preserved while an industry is being rebuilt and linked to its replacement.
+- 新增六条路线独立强度设置：关闭、很低、低、默认、高、很高。关闭保留等级，停止升级，并排除在满级判定之外。
+- 配置变更后更新已有工厂效果；仓储降档清除超额库存。
+- Added independent strength settings for all six routes. Off preserves levels, prevents upgrades and excludes the route from the fully upgraded check.
+- Existing factories update after settings change; reducing storage discards excess stock.
 
 ## 1.0.0 — 修订号 5 — 待发布
 

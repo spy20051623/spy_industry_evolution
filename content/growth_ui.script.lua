@@ -14,6 +14,7 @@ workerHooks.install()
 workerHooks.installProgress()
 ug_require("spy_industry_evolution::/growth_worker_ui.lua").install()
 local function read(entity)
+  core.readSettings()
   local id=api.engine.system.gameScriptSystem.getEntityForGameScript("spy_industry_evolution::/growth.gs")
   if not id or id<0 then return nil end
   local c=api.engine.getComponent(id,CT.GAME_SCRIPT); if not c then return nil end
@@ -316,10 +317,12 @@ local panel=react.RegisterRecipe("SpyIndustryGrowth",function(param)
     text(_("growth_next_label"),"spy-growth-next-label")},{1,-1,-1,-1})
   for routeIndex,r in ipairs(core.routes) do
     local level=display.levels[r.key] or 0; local payment=core.payment({overflow=displayOverflow},display,r.key)
+    local available=core.enabled(r.key) and f.supported[r.key]
     local enabled=not not (display.supported[r.key] and level<r.max and payment and
       (not f.busy or f.upgradeTarget))
     local costLabel=level>=r.max and _("growth_max") or string.format(_("growth_points_cost"),level+1)
     if not f.supported[r.key] then costLabel=_("growth_unavailable") end
+    if not core.enabled(r.key) then costLabel=_("growth_route_disabled") end
     local routeChildren={tableRow({
       row({icon(r.key),text(_(r.name),"spy-growth-route-name")},"spy-growth-route-heading"),
       text(level.." / "..r.max,"spy-growth-level"),text(costLabel,"spy-growth-cost"),button(_("growth_upgrade_button"),function()
@@ -337,10 +340,10 @@ local panel=react.RegisterRecipe("SpyIndustryGrowth",function(param)
       send(param.entityId,"upgrade",{factoryId=f.id,route=r.key,ticket=ticket,
         failureEpoch=failureEpoch})
     end,enabled,"spy-growth-upgrade, primary",description(r.key,f.hasRoadTransport))},{1,-1,-1,-1})}
-    for _,effect in ipairs(effectRows(r.key,level,math.min(r.max,level+1),f.supported[r.key],f.hasRoadTransport)) do
+    for _,effect in ipairs(effectRows(r.key,level,math.min(r.max,level+1),available,f.hasRoadTransport)) do
       routeChildren[#routeChildren+1]=effect
     end
-    children[#children+1]=box(routeChildren,"spy-growth-route, "..(not f.supported[r.key] and "spy-growth-unavailable" or ""))
+    children[#children+1]=box(routeChildren,"spy-growth-route, "..(not available and "spy-growth-unavailable" or ""))
   end
   else
   if f.task then

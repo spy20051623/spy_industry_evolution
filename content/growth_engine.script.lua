@@ -63,7 +63,8 @@ local function inspect(e)
   local par=paramsOf(con); local old=par.spy_growth_levels or {}
   -- Existing constructions store their original capacity. Do not derive it
   -- using the new balance factor when loading an older upgraded save.
-  local previousRate=par.spy_growth_jobs_version==2 and core.config.jobsPerLevel or 0.2
+  local previousRate=par.spy_growth_strengths and core.effectConfig(par.spy_growth_strengths).jobsPerLevel or
+    (par.spy_growth_jobs_version==2 and 0.3 or 0.2)
   local baseJobs=par.spy_growth_jobs_base or
     (pc and math.floor(pc.capacity/(1+previousRate*(old.jobs or 0))+0.5) or 0)
   local hasProduction=next(output)~=nil
@@ -246,6 +247,7 @@ end
 local function upgradedParams(params,id,levels,jobs)
   local par=core.copy(params)
   par.spy_growth_id=id;par.spy_growth_levels=core.copy(levels)
+  par.spy_growth_strengths=core.copy(core.selectedStrengths)
   par.spy_growth_jobs_base=jobs
   par.spy_growth_production_version=PRODUCTION_VERSION
   par.spy_growth_balance_version=BALANCE_VERSION
@@ -276,7 +278,10 @@ local function failMigration(s,f)
     if f.error~="growth_migration_failed" then errorText(f,"growth_migration_failed") end
   end
 end
+local prepareCapacity
 local function rebuild(state,s,f,info,working,cost,newOverflow,upgrade,migration,refreshOnly)
+  local capacity=prepareCapacity(state,s,f,info,working.levels.storage,upgrade,migration,refreshOnly)
+  if capacity then return capacity=="pending" end
   local par=upgradedParams(info.params,f.id,working.levels,info.jobs)
   local overflowChange=newOverflow-s.overflow
   local queued=replaceConstruction(state,s,info.construction,par,function()
@@ -306,6 +311,7 @@ local function rebuild(state,s,f,info,working,cost,newOverflow,upgrade,migration
         working.migrationTrimKey=nil;working.migrationTrimCount=nil
         working.migrationClearVersion=nil
       end
+      working.strengthUpdateFailed=nil
       working.busy=false; working.needsRelink=true; working.error=nil; latest.factories[f.id]=working
       latest.overflow=(latest.overflow or 0)+overflowChange
       if upgrade then core.sweep(latest,working) end
@@ -320,7 +326,10 @@ local function rebuild(state,s,f,info,working,cost,newOverflow,upgrade,migration
       elseif migration then
         original.migrationBuildFailed=true
         failMigration(latest,original)
-      else errorText(original,"growth_apply_failed") end
+      else
+        if refreshOnly then original.strengthUpdateFailed=core.strengthSignature() end
+        errorText(original,"growth_apply_failed")
+      end
     end
   end)
   if not queued then
@@ -329,7 +338,10 @@ local function rebuild(state,s,f,info,working,cost,newOverflow,upgrade,migration
       refundUpgrades(s,f)
       failUpgrade(f,{reason="proposal",restored=true,batch=true})
     elseif migration then f.migrationBuildFailed=true;failMigration(s,f)
-    else errorText(f,"growth_apply_failed") end
+    else
+      if refreshOnly then f.strengthUpdateFailed=core.strengthSignature() end
+      errorText(f,"growth_apply_failed")
+    end
   end
   return queued
 end
@@ -347,18 +359,22 @@ local function needsProductionMigration(f,par,stock)
   return false
 end
 local function needsBalanceUpdate(f,par)
-  if par.spy_growth_balance_version==BALANCE_VERSION then return false end
   -- Queued upgrades also apply the latest parameters; do not rebuild ahead
   -- of them or overwrite point reservations made by later clicks.
   if f.upgradeTarget then return false end
+  if core.strengthsChanged(f.levels,par.spy_growth_strengths) then return true end
+  if par.spy_growth_balance_version==BALANCE_VERSION then return false end
   return (f.levels.production or 0)>0 or (f.levels.boost or 0)>0 or (f.levels.logistics or 0)>0
 end
 -- Return one stock that cannot survive the requested construction capacity.
 -- The caller issues one command at a time and re-reads the live stock list.
-local function excessStock(ind,storageLevel,technicalOutput)
+local function storageFactor(par)
+  local rate=core.effectConfig(par.spy_growth_strengths).storagePerLevel
+  return 1+rate*((par.spy_growth_levels or {}).storage or 0)
+end
+local function excessStock(ind,capacityChange,technicalOutput)
   local stock=ind and component(ind.stockList,CT.STOCK_LIST)
   if not stock then return nil,false end
-  local factor=1+core.config.storagePerLevel*(storageLevel or 0)
   local reserved={}
   if technicalOutput then
     for _,v in ipairs(stock.stocks or {}) do
@@ -375,7 +391,8 @@ local function excessStock(ind,storageLevel,technicalOutput)
     -- Deleted technical stocks and their cargo are handled by the construction
     -- replacement itself; they must never block reset or disable.
     if not bonusStock(v) then
-      local target=math.floor(capacity/factor+0.5)
+      local baseCapacity=math.floor(capacity/capacityChange.from+0.5)
+      local target=math.floor(baseCapacity*capacityChange.to+0.5)
       if count>target then return {stockList=ind.stockList,index=i-1,target=target,count=count},true end
     end
   end
@@ -383,8 +400,8 @@ local function excessStock(ind,storageLevel,technicalOutput)
 end
 -- Shared reset/disable stock cleanup. The caller owns its busy flag and what
 -- happens after the command; this helper owns the retry guard and stock write.
-local function clearForVanilla(state,s,ind,storageLevel,technicalOutput,progress,keyPrefix,onStart,onResult)
-  local trim,available=excessStock(ind,storageLevel,technicalOutput)
+local function clearStocks(state,s,ind,capacityChange,technicalOutput,progress,keyPrefix,onStart,onResult)
+  local trim,available=excessStock(ind,capacityChange,technicalOutput)
   if not available then return "unavailable" end
   if not trim then progress.trimKey=nil;progress.trimCount=nil;return "ready" end
   local key=tostring(keyPrefix)..":"..tostring(trim.index)
@@ -418,6 +435,34 @@ local function clearForVanilla(state,s,ind,storageLevel,technicalOutput,progress
   elseif not sent then finish(false) end
   return "pending"
 end
+prepareCapacity=function(state,s,f,info,storageLevel,upgrade,migration,refreshOnly)
+  local capacityChange={from=storageFactor(info.params),to=1+core.config.storagePerLevel*(storageLevel or 0)}
+  if capacityChange.to>=capacityChange.from then return end
+  local function failed(current,latest)
+    current.trimKey=nil;current.trimCount=nil
+    current.strengthUpdateFailed=core.strengthSignature()
+    if upgrade then
+      refundUpgrades(latest,current)
+      failUpgrade(current,{reason="capacity",restored=constructionMatches(current.entity,current.levels),batch=true})
+    else errorText(current,"growth_capacity_update_failed") end
+  end
+  local status=clearStocks(state,s,component(info.entity,CT.INDUSTRY),capacityChange,
+    (info.params.spy_growth_production_version or 0)>=3 and
+      ((info.params.spy_growth_levels or {}).production or 0)>0,
+    f,info.stock,function()f.busy=true end,function(latest,ok)
+      local current=latest.factories[f.id];if not current then return end
+      current.busy=false
+      if not ok then failed(current,latest) end
+      state:set(latest)
+      if ok then
+        local action=upgrade and "upgrade_step" or (refreshOnly or migration) and "production_migrate" or "reset"
+        api.cmd.sendCommand(api.cmd.makeScriptingSendEventCmd("",PREFIX,action,
+          {entity=current.entity,factoryId=current.id,revision=current.revision}))
+      end
+    end)
+  if status=="pending" then return status end
+  if status~="ready" then failed(f,s);return "failed" end
+end
 local function startUpgrade(state,s,f)
   if f.busy or f.needsRelink or not f.upgradeTarget then return end
   local info=inspect(f.entity)
@@ -432,7 +477,7 @@ local function startUpgrade(state,s,f)
   local batch=core.copy(f.upgradeTarget)
   for _,route in ipairs(core.routes) do
     local level=batch.levels[route.key] or 0
-    if level>(f.levels[route.key] or 0) and (not info.supported[route.key] or level>route.max) then
+    if level>(f.levels[route.key] or 0) and (not core.enabled(route.key) or not info.supported[route.key] or level>route.max) then
       refundUpgrades(s,f)
       failUpgrade(f,{reason=level>route.max and "max" or "unsupported",
         restored=constructionMatches(f.entity,f.levels),batch=true})
@@ -495,6 +540,7 @@ local function action(state,s,p)
       ((f.levels.logistics or 0)>0 and info.params.spy_growth_logistics_version~=3) or
       ((f.levels.jobs or 0)>0 and info.params.spy_growth_jobs_version~=2)
     if needsUpdate and not f.busy then
+      f.strengthUpdateFailed=nil
       if needsProductionUpdate then
         if f.migrationBuildFailed or f.migrationBuildAttempted then
           f.migrationBuildFailed=true
@@ -524,8 +570,8 @@ local function action(state,s,p)
       cost=core.resetCost(f)
       if balance()<cost then errorText(f,"growth_money_needed"); return end
       core.reset(trial,work)
-      local status=clearForVanilla(state,s,component(info.entity,CT.INDUSTRY),
-        (info.params.spy_growth_levels or {}).storage,
+      local status=clearStocks(state,s,component(info.entity,CT.INDUSTRY),
+        {from=storageFactor(info.params),to=1},
         (info.params.spy_growth_production_version or 0)>=3 and (f.levels.production or 0)>0,
         f,info.stock,function()
           f.busy=true
@@ -552,7 +598,7 @@ end
 local function productionTick(s,now)
   for _,f in pairs(s.factories)do
     if not f.busy and not f.needsRelink and not f.migrationBuildFailed and
-      not f.upgradeTarget then
+      f.strengthUpdateFailed~=core.strengthSignature() and not f.upgradeTarget then
       local _,con,ind=constructionFor(f.entity)
       local stock=ind and component(ind.stockList,CT.STOCK_LIST)
       if stock then
@@ -701,8 +747,8 @@ local function uninstallTick(state,s,now)
     end
   end
   local item=tagged[1]
-  local status=clearForVanilla(state,s,item.industry,
-    (item.params.spy_growth_levels or {}).storage,
+  local status=clearStocks(state,s,item.industry,
+    {from=storageFactor(item.params),to=1},
     (item.params.spy_growth_production_version or 0)>=3 and
       ((item.params.spy_growth_levels or {}).production or 0)>0,
     u,item.entity,function()
@@ -815,6 +861,7 @@ local function startRequestedSuspend(s)
   end
 end
 local function initialize(state)
+  core.readSettings()
   local s=state:get()
   if not s or not s.version then s=core.newState() end
   if s.version<2 then
@@ -881,6 +928,16 @@ local function initialize(state)
         (f.lastCompletedTask and (f.lastCompletedTask.tier or 1)==1) or false
     end
     core.reprice(f)
+  end
+  local signature=core.strengthSignature()
+  local previousSignature=s.strengthSignature or "4:4:4:4:4:4"
+  s.strengthSignature=signature
+  if previousSignature~=signature then
+    for _,f in pairs(s.factories) do
+      f.strengthUpdateFailed=nil;f.trimKey=nil;f.trimCount=nil
+      f.revision=f.revision+1
+      if not f.upgradeTarget then core.sweep(s,f) end
+    end
   end
   if not s.upgradeRecoveryVersion then prepareUpgradeRecovery(s) end
   return s

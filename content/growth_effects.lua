@@ -1,14 +1,14 @@
 local core = ug_require("spy_industry_evolution::/growth_core.lua")
 local M = {}
-local cfg=core.config
-function M.apply(result,levels)
+function M.apply(result,levels,strengths)
+  local cfg=strengths and core.effectConfig(strengths) or core.config
   levels=levels or {}; local p=levels.production or 0; local b=levels.boost or 0
-  local eco=1-core.environmentReduction(levels.environment)
+  local eco=1-core.environmentReduction(levels.environment,cfg)
   local logistics=levels.logistics or 0; local storage=levels.storage or 0; local jobs=levels.jobs or 0
   local loadingRate=cfg.loadingPerLevel
   result=core.copy(result)
   for _,sub in ipairs(result.subconstructions or {}) do
-    local extra=core.extraOutput(p)
+    local extra=core.extraOutput(p,cfg)
     for _,rule in ipairs(sub.rules or {}) do
       if rule.booster then
         if rule.boostFactor then rule.boostFactor=rule.boostFactor*(1+cfg.boostPerLevel*b) end
