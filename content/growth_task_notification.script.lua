@@ -18,13 +18,13 @@ local function read(p)
   local task=active and f.task or completed and f and f.lastCompletedTask and
     f.lastCompletedTask.uid==p.task.uid and f.lastCompletedTask or p.task
   local entity=f and f.entity or p.entity
+  local exists=taskUi.industry(entity)~=nil
   task=core.copy(task)
-  if active then
+  if active and exists then
     task.cargoTypes=taskUi.cargoTypes(task.kind,entity,task.kind=="supply" and not task.factor)
   else
     task.cargoTypes=task.cargoTypes or p.task.cargoTypes
   end
-  local exists=api.engine.entityExists(entity) and api.engine.getComponent(entity,CT.INDUSTRY)~=nil
   return {factory=f,task=task,entity=entity,exists=exists,active=not not active,completed=not not completed}
 end
 local Content=react.RegisterRecipe("SpyGrowthTaskNotificationContent",function(p)
@@ -34,6 +34,8 @@ local Content=react.RegisterRecipe("SpyGrowthTaskNotificationContent",function(p
     p.setActionFn(s.exists and function()return taskMap.action(p.gameCtx,s.entity,s.task)end or nil,
       "spyGrowthTask")
   end
+  react.onStep(function()if not s.exists then p.closeFn() end end)
+  if not s.exists then return builtin.BoxLayout{} end
   -- Registered recipes must return a native layout root, not another recipe.
   return builtin.BoxLayout{children={taskUi.NotificationContent{entityId=s.entity,name=p.notification.name or taskUi.factoryName(s.entity),
     task=s.task,active=s.active,readOnly=not s.active,completed=s.completed,
@@ -74,7 +76,7 @@ function M.useDataState(p)
     return true
   end
   local status=s.completed and "completed" or s.active and "active" or "ended"
-  return {title=title,description=taskUi.description(s.task,s.entity,p.name,status)..(s.active and
+  return {title=title,description=taskUi.description(s.task,s.entity,p.name,status)..(s.active and s.exists and
     taskUi.noCargoTypes(s.task,s.entity) and "\n".._("growth_task_no_cargo") or "")..(s.completed and
     "\n"..taskUi.completion(s.task,p.name or taskUi.factoryName(s.entity)) or ""),
     icon=icon,hudIcon=icon,lvmIcon=icon,iconExplainTooltip=title,

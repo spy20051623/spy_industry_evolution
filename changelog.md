@@ -6,6 +6,10 @@
 - Fixed native stock commands being incorrectly treated as unavailable, blocking resets, disabling the mod or storage reductions when stock exceeded the new capacity.
 - 工厂重建统一忽略原版判定的非致命冲突，保留重建失败处理。
 - Factory rebuilds now ignore non-critical conflicts reported by the game, while retaining failure handling.
+- 改善手柄操作：主动接受或关闭发展任务详情后，将焦点交回“发展任务”按钮；后台关闭及放弃确认不抢焦点。
+- Improved controller navigation: accepting or manually closing task details returns focus to Development Tasks. Automatic closure and abandonment confirmation do not redirect focus to the task list.
+- 产业删除后，任务详情、通知和地图提示不再读取失效实体；重建及等待新实体关联期间保留任务和进度。
+- Task details, notifications and map hints now stop reading deleted industries. Tasks and progress are preserved while an industry is being rebuilt and linked to its replacement.
 
 ## 1.0.0 — 修订号 5 — 待发布
 

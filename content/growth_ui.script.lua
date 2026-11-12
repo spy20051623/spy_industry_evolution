@@ -24,6 +24,7 @@ local function read(entity)
   if s.uninstall or s.suspendRequested then return {uninstall=s.uninstall,suspendRequested=s.suspendRequested} end
 end
 local function send(entity,action,extra)
+  if not taskUi.industry(entity) then return end
   local data=read(entity); local p=extra or {}; p.entity=entity
   if p.revision==nil then p.revision=data and data.factory and data.factory.revision end
   api.cmd.sendCommand(api.cmd.makeScriptingSendEventCmd("","spy_industry_evolution",action,p))
@@ -192,10 +193,15 @@ local panel=react.RegisterRecipe("SpyIndustryGrowth",function(param)
   local selectedTab=react.useState("upgrades")
   local optimism=react.useState({})
   local resetButtonRef=react.useNodeRef()
+  local taskTabRef=react.useNodeRef()
   local data=engine.useStepState(function()return read(param.entityId) or {} end):old()
   react.onStep(function()
     local current=read(param.entityId)
     local f=current and current.factory
+    if not taskUi.industry(param.entityId) then
+      closeConfirmation(param);taskUi.close(param)
+      return
+    end
     syncApplyingDialog(param,f)
     if f then showUpgradeFailure(param,f);showActionError(param,f) end
     if current and (current.suspendRequested or f and
@@ -209,6 +215,7 @@ local panel=react.RegisterRecipe("SpyIndustryGrowth",function(param)
     windowApi(param).removeAllWindows(ErrorDialog)
     windowApi(param).removeAllWindows(ApplyingDialog);applyingFactoryId=nil;taskUi.close(param)
   end)
+  if not taskUi.industry(param.entityId) then return builtin.BoxLayout{} end
   if data and data.suspendRequested then
     return builtin.BoxLayout{children={card.ContentCard{meta={localKey="spyIndustryGrowth"},title=_("growth_title"),
       initialCalloutTextPermanent="",hasPermanentFocusables=true,gameCtx=param.gameCtx,
@@ -244,6 +251,16 @@ local panel=react.RegisterRecipe("SpyIndustryGrowth",function(param)
   end
   if not data or not data.factory then return builtin.BoxLayout{children={}} end
   local f=data.factory; local children={}
+  local function returnToTasks()
+    if taskTabRef:hasExpired() or selectedTab:old()~="tasks" then return end
+    local current=read(param.entityId)
+    local factory=current and current.factory
+    if not factory or factory.id~=f.id or factory.busy or factory.upgradeTarget or
+      current.uninstall or current.suspendRequested then return end
+    local node=taskTabRef:get()
+    -- Native focus is deferred; this tab survives the candidate/active swap.
+    if node then node:focus() end
+  end
   watchedFactories[f.id]=true;watchedGameCtx=param.gameCtx
   local function projected(source,preview)
     local factory=source.factory
@@ -291,7 +308,7 @@ local panel=react.RegisterRecipe("SpyIndustryGrowth",function(param)
     button(_("growth_upgrade_tab"),function()selectedTab:set("upgrades");closeConfirmation(param);taskUi.close(param)end,true,
       "spy-growth-tab, "..(selectedTab:old()=="upgrades" and "spy-growth-selected" or "")),
     button(_("growth_task_tab"),function()selectedTab:set("tasks");closeConfirmation(param);taskUi.close(param)end,true,
-      "spy-growth-tab, "..(selectedTab:old()=="tasks" and "spy-growth-selected" or ""))
+      "spy-growth-tab, "..(selectedTab:old()=="tasks" and "spy-growth-selected" or ""),nil,taskTabRef)
   },{1,1})
   if selectedTab:old()=="upgrades" then
   children[#children+1]=tableRow({text(_("growth_effect_label"),"spy-growth-effect-name"),
@@ -344,7 +361,7 @@ local panel=react.RegisterRecipe("SpyIndustryGrowth",function(param)
           actionPositions[f.id]=position
           askConfirmation(param,current.factory,{action="cancel",label=_("growth_confirm_cancel")})
         end
-      end)end}
+      end,returnToTasks)end}
   else
     local revision=f.revision
     if not f.firstStandardUsed and f.candidates and f.candidates[1] then
@@ -359,7 +376,7 @@ local panel=react.RegisterRecipe("SpyIndustryGrowth",function(param)
         onClick=function()taskUi.open(param,f,c,tier,read,function(position)
           actionPositions[f.id]=position
           send(param.entityId,"accept",{tier=tier,revision=revision})
-        end)end}
+        end,returnToTasks)end}
     end
   end
   end

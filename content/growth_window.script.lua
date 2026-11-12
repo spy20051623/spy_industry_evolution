@@ -6,10 +6,12 @@ local util=ug_require("::/scripts/util.tl")
 local ui=ug_require("spy_industry_evolution::/growth_ui.script.lua")
 
 local GrowthTab=react.RegisterRecipe("SpyIndustryGrowthTab",function(param)
-  local con=api.engine.getComponent(param.keyEntity,api.type.ComponentType.CONSTRUCTION)
+  local con=api.engine.entityExists(param.keyEntity) and
+    api.engine.getComponent(param.keyEntity,api.type.ComponentType.CONSTRUCTION)
   local industry
   for _,entity in ipairs(con and con.subconstructions or {}) do
-    if api.engine.getComponent(entity,api.type.ComponentType.INDUSTRY) then industry=entity;break end
+    if api.engine.entityExists(entity) and
+      api.engine.getComponent(entity,api.type.ComponentType.INDUSTRY) then industry=entity;break end
   end
   local children={}
   if industry then children[1]=ui.Panel{entityId=industry,gameCtx=param.gameCtx,showCalloutOnRightSide=false} end

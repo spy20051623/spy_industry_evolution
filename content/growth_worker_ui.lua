@@ -43,8 +43,10 @@ function M.install()
     }}
   end)
   local function parameters(e)
+    if not api.engine.entityExists(e) then return nil end
     local ind=api.engine.getComponent(e,CT.INDUSTRY)
-    local con=ind and api.engine.getComponent(ind.construction,CT.CONSTRUCTION)
+    local con=ind and api.engine.entityExists(ind.construction) and
+      api.engine.getComponent(ind.construction,CT.CONSTRUCTION)
     return con and (con.params_native and con.params_native:asTable() or con.params)
   end
   local function visitorCount(e,par,pc)
@@ -61,12 +63,16 @@ function M.install()
   end
   local row=react.RegisterWrapperRecipe("SpyGrowthWorkerRow",builtin.Row,function(p)
     local state=engine.useStepState(function()
+      if not api.engine.entityExists(p.entity) or
+        not api.engine.getComponent(p.entity,CT.INDUSTRY) then return nil end
       local par=parameters(p.entity)
       local pc=api.engine.getComponent(p.entity,CT.PERSON_CAPACITY)
+      if not pc then return nil end
       return {count=visitorCount(p.entity,par,pc),
         needed=math.ceil((par and par.spy_growth_jobs_base or pc.capacity)*workers.RequiredWorkersFractionForBoost),
         boost=workers.getPersonCapacityPotentialBoost(p.entity)}
     end):old()
+    if not state then return builtin.Row{cells={}} end
     local count=state.count.."/"..state.needed
     local fraction=state.needed>0 and math.min(1,state.count/state.needed) or 0
     local function cell(node)
@@ -88,6 +94,8 @@ function M.install()
   end)
   local original=industry.WorkplacesBoosterRow
   industry.WorkplacesBoosterRow=function(p)
+    if not api.engine.entityExists(p.entity) or
+      not api.engine.getComponent(p.entity,CT.INDUSTRY) then return builtin.Row{cells={}} end
     local par=parameters(p.entity)
     if par and par.spy_growth_jobs_base then return row(p) end
     return original(p)

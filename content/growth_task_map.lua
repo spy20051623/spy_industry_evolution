@@ -9,6 +9,12 @@ local hudUtil=ug_require("::/gui/hud/hud_react_util.tl")
 local selector=ug_require("::/gui/main/selector_react_util.tl")
 local CT=api.type.ComponentType
 local M={}
+local function exists(entity)
+  return entity and entity>=0 and api.engine.entityExists(entity)
+end
+local function component(entity,kind)
+  return exists(entity) and api.engine.getComponent(entity,kind) or nil
+end
 
 local function cargoData(hud,entity,direction,cargo)
   local entry=hud[entity]
@@ -19,7 +25,7 @@ local function cargoData(hud,entity,direction,cargo)
 end
 
 function M.build(entity,task)
-  local industry=api.engine.getComponent(entity,CT.INDUSTRY)
+  local industry=component(entity,CT.INDUSTRY)
   if not industry then return {hud={},flows={}} end
   local targetPos=entityUtil.getPosition(entity)
   if not targetPos then return {hud={},flows={}} end
@@ -36,7 +42,7 @@ function M.build(entity,task)
   local potential=colorUtil.toArray4WithTransparency(palette.Potential,transparency.VeryLow)
   for cargo in pairs(relevant)do cargoData(hud,entity,isProduct and "outputs" or "inputs",cargo) end
   local function add(other,cargo,town,forceActual)
-    if other==entity then return end
+    if other==entity or not exists(other) then return end
     local otherPos=entityUtil.getPosition(other)
     if not otherPos then return end
     local count=forceActual and 1 or (isProduct and
@@ -55,6 +61,7 @@ function M.build(entity,task)
   if task.kind=="workers" then
     local towns={}
     api.engine.forEachEntityWithComponent(function(town)
+      if not exists(town) then return end
       local position=entityUtil.getPosition(town)
       if position then towns[#towns+1]={entity=town,position=position} end
     end,CT.TOWN)
@@ -66,8 +73,8 @@ function M.build(entity,task)
     local neededStockType=api.type["enum"].StockListType[isProduct and "InputStock" or "OutputStock"]
     api.engine.forEachEntityWithComponent(function(other)
       if other~=entity then
-        local otherIndustry=api.engine.getComponent(other,CT.INDUSTRY)
-        local stock=otherIndustry and api.engine.getComponent(otherIndustry.stockList,CT.STOCK_LIST)
+        local otherIndustry=component(other,CT.INDUSTRY)
+        local stock=otherIndustry and component(otherIndustry.stockList,CT.STOCK_LIST)
         local found={}
         for _,item in ipairs(stock and stock.stocks or {})do
           if item.type==neededStockType and relevant[item.cargoType] and not found[item.cargoType] then
@@ -80,8 +87,10 @@ function M.build(entity,task)
     if isProduct then
       local towns=api.engine.system.townBuildingSystem
       if towns then for town in pairs(towns.getTown2BuildingMap())do
-        for cargo,limit in pairs(towns.getCargoSupplyAndLimit(town))do
-          if relevant[cargo] and limit[2]>0 then add(town,cargo,true,false) end
+        if exists(town) then
+          for cargo,limit in pairs(towns.getCargoSupplyAndLimit(town))do
+            if relevant[cargo] and limit[2]>0 then add(town,cargo,true,false) end
+          end
         end
       end end
     end
@@ -98,14 +107,16 @@ end
 
 M.HudMaster=react.RegisterRecipe("SpyGrowthTaskHudMaster",function(param,userParam)
   react.setMouseTransparent(true)
-  local data=engine.useStepStateTimer(function()return userParam.hud[param.entity]end):old()
+  local data=engine.useStepStateTimer(function()
+    return exists(param.entity) and userParam.hud[param.entity] or nil
+  end):old()
   if not data then return nil end
   return builtin.BoxLayout{children={cargoUi.CargoInputOutputIndicator{data=data}}}
 end)
 
 function M.action(ctx,entity,task)
   local map=engine.useStepState(function()return M.build(entity,task)end):old()
-  if not map then return nil end
+  if not map or not component(entity,CT.INDUSTRY) then return nil end
   local selected=react.useRef(-1)
   local hudParam=react.useRef({hud=map.hud}):get()
   hudParam.hud=map.hud

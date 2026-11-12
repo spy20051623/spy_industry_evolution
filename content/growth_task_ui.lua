@@ -4,11 +4,17 @@ local engine=ug_require("::/gui/main/engine_react_util.tl")
 local card=ug_require("::/gui/main/content_card.tl")
 local lang=ug_require("::/scripts/lang_util.tl")
 local M={}
+-- A construction replacement can temporarily remove the industry entity.
+-- An absent entity must never reach native component/name/camera APIs.
+function M.industry(entity)
+  if not entity or entity<0 or not api.engine.entityExists(entity) then return nil end
+  return api.engine.getComponent(entity,api.type.ComponentType.INDUSTRY)
+end
 function M.listTitle(task,tier)
   return string.format(_("growth_task_list_title"),_("growth_tier_"..(tier or task.tier or 1)),_("growth_task_"..task.kind))
 end
 function M.factoryName(entity)
-  return api.engine.util.getEntityName(entity) or _("Unnamed Industry")
+  return M.industry(entity) and api.engine.util.getEntityName(entity) or _("Unnamed Industry")
 end
 function M.goal(task,entity,name)
   name=name or M.factoryName(entity)
@@ -54,8 +60,9 @@ end
 -- contracts share one total target, as in native supply subsidies.
 function M.cargoTypes(kind,entity,legacySupply)
   local CT=api.type.ComponentType
-  local ind=api.engine.getComponent(entity,CT.INDUSTRY)
-  local stock=ind and api.engine.getComponent(ind.stockList,CT.STOCK_LIST)
+  local ind=M.industry(entity)
+  local stock=ind and ind.stockList and api.engine.entityExists(ind.stockList) and
+    api.engine.getComponent(ind.stockList,CT.STOCK_LIST)
   local eligible={}
   if stock then for _,rule in ipairs(stock.rules) do
     if (kind=="supply" and (legacySupply or not rule.booster)) or (kind=="boost" and rule.booster) then
@@ -98,9 +105,9 @@ local function locationRow(task,entity,name)
       builtin.Button{meta={class="label",tooltip=_(direction)},
         content=builtin.ImageView{path="::/gui/builtin/window/icons/symbol_locate.tga",
           scaling=builtin.type.ImageViewScaling.AutoFit},
-        onClick=function()api.gui.camera.focusEntity(entity)end},
+        onClick=function()if M.industry(entity) then api.gui.camera.focusEntity(entity) end end},
       builtin.Button{content=text(name),onClick=function()
-        react.fireEvent(nil,"selectEntity",{entity=entity,stack=true})
+        if M.industry(entity) then react.fireEvent(nil,"selectEntity",{entity=entity,stack=true}) end
       end}
     }}}
 end
@@ -137,7 +144,8 @@ local Action=react.RegisterRecipe("SpyGrowthTaskAction",function(p)
           "::/game_mechanics/subventions/icons/subsidy_acceptance.tga",
         function()
           local ok,pos=pcall(function()return confirmRef:get():getPosition(1.0,0.0)end)
-          p.onClose();p.onConfirm(ok and pos or nil)
+          -- Abandon opens a confirmation dialog which owns the next focus.
+          p.onClose(not p.active);p.onConfirm(ok and pos or nil)
         end,"primary",confirmRef,p.enabled) or nil}}
   return builtin.BoxLayout{orientation=builtin.type.Orientation.Vertical,children=children}
 end)
@@ -197,10 +205,10 @@ Window=react.RegisterWrapperRecipe("SpyGrowthTaskWindow",builtin.Window,function
     if p.active then task=f.task
     elseif not f.task and f.candidates then task=f.candidates[p.tier] end
   end
-  local valid=M.sameTask(task,p.task,p.active) and api.engine.entityExists(p.entityId) and
-    api.engine.getComponent(p.entityId,api.type.ComponentType.INDUSTRY)~=nil and
+  local exists=M.industry(p.entityId)~=nil
+  local valid=exists and M.sameTask(task,p.task,p.active) and
     (p.active or f.revision==p.revision)
-  react.onStep(function()if not valid then p.onClose() end end)
+  react.onStep(function()if not valid then (p.onAutoClose or p.onClose)() end end)
   local pinned=react.useState(false)
   local inputMode=engine.useStepState(function()return api.util.getInputMode()end):old()
   local gamepad=inputMode==api.type["enum"].InputMode.Gamepad
@@ -209,10 +217,12 @@ Window=react.RegisterWrapperRecipe("SpyGrowthTaskWindow",builtin.Window,function
   local window={title=string.format(_("growth_task_detail_title"),_("growth_tier_"..p.tier)),
     meta={class="entity-window, spy-growth-task-window"},onClose=p.onClose,
     autoFocusOnBecomingVisible=gamepad,
-    content=EntityContent{meta=gamepad and {forceFocusable=true} or nil,
+    content=exists and EntityContent{meta=gamepad and {forceFocusable=true} or nil,
       content=WindowContent{entityId=p.entityId,name=M.factoryName(p.entityId),
         task=task or p.task,active=p.active,enabled=not not (valid and not f.busy),
-        onClose=p.onClose,onConfirm=p.onConfirm}}}
+        onClose=p.onClose,onConfirm=function(pos)
+          if M.industry(p.entityId) then p.onConfirm(pos) end
+        end}} or builtin.BoxLayout{}}
   -- Platform compatibility only controls optional Window fields. Focus and
   -- Back navigation follow the input device, including PC gamepads.
   if not console then
@@ -232,11 +242,20 @@ end)
 M.Window=Window
 M.NotificationContent=WindowContent
 function M.close(param) windowApi(param).removeAllWindows(Window) end
-function M.open(param,f,task,tier,read,onConfirm)
+function M.open(param,f,task,tier,read,onConfirm,onReturn)
+  if not M.industry(param.entityId) then return end
   local wc=windowApi(param)
   local snapshot={};for key,value in pairs(task) do snapshot[key]=value end
+  local closed=false
+  local function close(restoreFocus)
+    if closed then return end
+    closed=true
+    M.close(param)
+    if restoreFocus~=false and onReturn and M.industry(param.entityId) and
+      api.util.getInputMode()==api.type["enum"].InputMode.Gamepad then onReturn() end
+  end
   wc.addSingletonWindow(Window,{gameCtx=param.gameCtx,entityId=param.entityId,task=snapshot,
     tier=tier,active=f.task~=nil,revision=f.revision,read=read,onConfirm=onConfirm,
-    onClose=function()M.close(param)end})
+    onClose=close,onAutoClose=function()close(false)end})
 end
 return M

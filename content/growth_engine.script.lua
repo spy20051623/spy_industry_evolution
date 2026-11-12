@@ -77,6 +77,7 @@ local function refresh(f,info)
   core.generate(f,info.available,risk,math.ceil(info.jobs*workers.RequiredWorkersFractionForBoost),math.random)
 end
 local function factory(s,e)
+  if not e or e<0 or not api.engine.entityExists(e) then return nil,nil end
   -- Vanilla cargo subsidies point at the stock-list entity; worker subsidies
   -- point at the industry itself. Resolve both to the same industry first.
   if not component(e,CT.INDUSTRY) then
@@ -123,7 +124,7 @@ local function notificationTask(f,info,completed)
   if not task then return end
   if not task.uid then f.nextTaskId=(f.nextTaskId or 0)+1;task.uid=f.id..":"..f.nextTaskId end
   task=core.copy(task)
-  task.cargoTypes=currentTaskCargoTypes(task,info)
+  task.cargoTypes=info and currentTaskCargoTypes(task,info) or task.cargoTypes or {}
   return task
 end
 local function notifyCompletedTask(f,info)
@@ -146,7 +147,7 @@ local function syncTaskNotifications(s)
       local f=s.factories[id]
       if f.task then
         local info=inspect(f.entity)
-        if info then
+        if info or f.busy or f.needsRelink then
           local task=notificationTask(f,info,false)
           -- Progress is read live by the notification recipe. Keep these
           -- parameters stable so a manually dismissed message stays hidden.
@@ -448,6 +449,7 @@ local function action(state,s,p)
     local f=p.factoryId and s.factories[p.factoryId]
     if not f then f=factory(s,p.entity) end
     if not f then return end
+    if not f.busy and not f.needsRelink and not component(f.entity,CT.INDUSTRY) then return end
     if f.busy and not f.upgradeTarget then return end
     local ticket=tonumber(p.ticket)
     if not ticket or ticket<=(f.upgradeTicket or 0) then return end
@@ -931,7 +933,9 @@ function data()
           end
           for _,f in pairs(s.factories) do
             if component(f.entity,CT.INDUSTRY) then syncWorkerBoost(f.entity) end
-            if f.task and not f.busy then
+            -- Preserve the task while a successful replacement is waiting
+            -- to be rediscovered under its persisted growth ID.
+            if f.task and not f.busy and not f.needsRelink then
               local info=inspect(f.entity)
               local available=info and (f.task.kind~="workers" or info.available.workers)
               if not available then
