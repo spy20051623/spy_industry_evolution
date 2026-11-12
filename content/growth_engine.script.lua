@@ -214,10 +214,11 @@ local function syncWorkerBoost(e)
     api.cmd.sendCommand(api.cmd.makeStockListSetModifiersCmd(e,modifiers))
   end
 end
-local function replaceConstruction(state,s,construction,params,onStart,onResult,ignoreErrors)
+local function replaceConstruction(state,s,construction,params,onStart,onResult)
   local prepared,command=pcall(function()
     local proposal=api.engine.util.proposal.createProposalReplaceConstruction(construction,params)
-    return proposal and api.cmd.makeWorldBuildProposalCmd(proposal,nil,ignoreErrors or false,false,false)
+    -- Refresh existing factories despite non-critical conflicts; native failures still use onResult.
+    return proposal and api.cmd.makeWorldBuildProposalCmd(proposal,nil,true,false,false)
   end)
   if not prepared or not command then return false end
   onStart()
@@ -320,7 +321,7 @@ local function rebuild(state,s,f,info,working,cost,newOverflow,upgrade,migration
         failMigration(latest,original)
       else errorText(original,"growth_apply_failed") end
     end
-  end,migration)
+  end)
   if not queued then
     if upgrade then
       if migration then f.migrationBuildFailed=true end
@@ -390,7 +391,8 @@ local function clearForVanilla(state,s,ind,storageLevel,technicalOutput,progress
   -- Some game builds may not expose this command. Check and construct it
   -- before recording a busy operation that would otherwise have no callback.
   local makeCommand=api.cmd.debug and api.cmd.debug.makeStockSetCargoAmountCmd
-  if type(makeCommand)~="function" or type(api.cmd.sendCommand)~="function" then return "unavailable" end
+  -- Native API bindings may be callable tables; pcall below validates invocation.
+  if not makeCommand or not api.cmd.sendCommand then return "unavailable" end
   local made,command=pcall(makeCommand,trim.stockList,trim.index,trim.target)
   if not made or not command then return "unavailable" end
   progress.trimKey=key;progress.trimCount=trim.count

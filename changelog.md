@@ -1,5 +1,12 @@
 # 产业进阶 — 更新记录
 
+## 未发布 / Unreleased
+
+- 修复原生库存接口被误判为不可用，导致超额库存阻断重置、停用或仓储降档的问题。
+- Fixed native stock commands being incorrectly treated as unavailable, blocking resets, disabling the mod or storage reductions when stock exceeded the new capacity.
+- 工厂重建统一忽略原版判定的非致命冲突，保留重建失败处理。
+- Factory rebuilds now ignore non-critical conflicts reported by the game, while retaining failure handling.
+
 ## 1.0.0 — 修订号 5 — 待发布
 
 - 升级直接记录目标等级，后台每次改造应用当前最新目标，无需等待连续点击结束；界面即时显示升级与扣点。失败时回退到该次改造前已生效的状态，取消所有未完成升级并退还预扣进阶点。
